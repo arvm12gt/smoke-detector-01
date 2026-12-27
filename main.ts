@@ -17,6 +17,20 @@ function check(text: string): void {
   if (!/^[\x20-\x7e]+$/.test(text)) {
     throw new Error("review must be plain ASCII");
   }
+  // The review only lands if its load-bearing parts survive any edit:
+  // the named regular, an explicit star rating, and both numbers
+  // (overtime nights / screaming minutes) that drive the joke.
+  const required: ReadonlyArray<readonly [RegExp, string]> = [
+    [/\bMarcus\b/, "named regular (Marcus)"],
+    [/\b(zero|one|two|three|four|five) stars?\b/i, "star rating"],
+    [/\b214\b/, "overtime-night count (214)"],
+    [/\b11 minutes\b/, "screaming duration (11 minutes)"],
+  ];
+  for (const [pattern, label] of required) {
+    if (!pattern.test(text)) {
+      throw new Error(`review is missing its ${label}`);
+    }
+  }
 }
 
 check(REVIEW);
